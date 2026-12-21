@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Optimus Gen 3 量產查核 × 台股機器人六檔旗艦決策戰情室（2026-12-21 收盤更新）</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg2: #111827;
+    --card: #151f33;
+    --card2: #1c2942;
+    --bd: #2b3b5a;
+    --txt: #f1f5f9;
+    --muted: #94a3b8;
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.14);
+    --red: #f43f5e;
+    --red-soft: rgba(244, 63, 94, 0.14);
+    --blue: #38bdf8;
+    --blue-soft: rgba(56, 189, 248, 0.14);
+    --orange: #fb923c;
+    --orange-soft: rgba(251, 146, 60, 0.14);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--txt);
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+    overflow-x: hidden; overflow-y: auto; min-height: 100vh; line-height: 1.5;
+  }
+  .app-shell {
+    display: flex; flex-direction: column; width: 100%; max-width: 1760px;
+    min-height: 100vh; margin: 0 auto; padding: 14px 16px 32px; gap: 12px;
+  }
+  .topbar {
+    background: linear-gradient(135deg, #0f172a 0%, #172544 100%);
+    border: 1px solid var(--bd); border-top: 4px solid var(--amber);
+    border-radius: 14px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 11px;
+  }
+  .top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .brand { min-width: 0; flex: 1 1 360px; }
+  .eyebrow { font-size: 12px; font-weight: 700; color: var(--amber); letter-spacing: 0.4px; }
+  .brand h1 { margin: 3px 0 0; font-size: clamp(19px, 2vw, 25px); line-height: 1.25; }
+  .brand p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .verdict-pill {
+    background: var(--amber-soft); border: 1px solid var(--amber); color: #fde68a;
+    font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    border: 1px solid var(--bd); background: var(--card2); color: var(--txt);
+    font-size: 12.5px; font-weight: 700; padding: 7px 12px; border-radius: 9px;
+    text-decoration: none; transition: background .15s, border-color .15s;
+  }
+  .btn:hover { background: #263656; border-color: var(--blue); }
+  .btn-primary { background: #0284c7; border-color: #38bdf8; }
+  .btn-primary:hover { background: #0369a1; }
+  .audio-drawer {
+    display: none; background: #0d1526; border: 1px solid var(--bd);
+    border-radius: 10px; padding: 10px 12px; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .audio-drawer.open { display: flex; }
+  .audio-drawer audio { flex: 1 1 280px; min-width: 220px; height: 36px; }
+  .audio-meta { font-size: 12px; color: var(--muted); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .kpi { background: rgba(15, 23, 42, 0.72); border: 1px solid var(--bd); border-radius: 10px; padding: 9px 11px; min-width: 0; }
+  .kpi-label { font-size: 11.5px; color: var(--muted); }
+  .kpi-val { font-size: clamp(16px, 1.5vw, 20px); font-weight: 800; margin-top: 2px; word-break: break-word; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .tab-btn {
+    cursor: pointer; background: var(--card); border: 1px solid var(--bd); color: var(--muted);
+    font-size: 13px; font-weight: 700; padding: 10px 10px; border-radius: 10px;
+    text-align: center; transition: all .15s; min-width: 0; word-break: break-word;
+  }
+  .tab-btn:hover { color: var(--txt); border-color: var(--blue); }
+  .tab-btn.active { background: linear-gradient(135deg, #1d4ed8, #0369a1); color: #fff; border-color: #7dd3fc; }
+  .panel { display: none; gap: 12px; min-width: 0; }
+  .panel.active { display: grid; }
+  .panel-stack { display: none; flex-direction: column; gap: 12px; min-width: 0; }
+  .panel-stack.active { display: flex; }
+  .subgrid { display: grid; gap: 12px; min-width: 0; }
+  .grid-3 { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr) minmax(0, 0.92fr); }
+  .grid-2 { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); }
+  .grid-2-hero { grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.92fr); }
+  .grid-2-wide { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr); }
+  .panel > *, .panel-stack > *, .card, .col-stack, .mini-box, .rule-box, .qa-card { min-width: 0; }
+  .col-stack { display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--bd); border-radius: 12px; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .card h2 {
+    margin: 0; font-size: 15px; color: #f8fafc;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    border-bottom: 1px solid rgba(148,163,184,0.18); padding-bottom: 7px;
+  }
+  .hero-banner {
+    background: linear-gradient(135deg, rgba(245,158,11,0.14) 0%, rgba(15,23,42,0.92) 60%, rgba(244,63,94,0.12) 100%);
+    border: 1px solid rgba(245,158,11,0.55); border-left: 5px solid var(--amber);
+    border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .hero-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .hero-title h2 { margin: 0; font-size: clamp(16px, 1.45vw, 19px); color: #fef3c7; }
+  .rule-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .rule-box { background: rgba(15,23,42,0.78); border: 1px solid rgba(43,59,90,0.95); border-radius: 10px; padding: 10px 12px; }
+  .rule-box .rl { font-size: 12px; font-weight: 800; color: var(--amber); margin-bottom: 3px; }
+  .rule-box .rv { font-size: 13px; color: #f8fafc; line-height: 1.48; }
+  .live-ticker {
+    background: rgba(244,63,94,0.12); border: 1px solid rgba(244,63,94,0.45);
+    border-radius: 9px; padding: 8px 12px; font-size: 12.2px; color: #fecdd3; line-height: 1.5;
+  }
+  .live-ticker b { color: #ffe4e6; }
+  .qa-list { display: flex; flex-direction: column; gap: 9px; }
+  .qa-card {
+    background: var(--bg2); border: 1px solid rgba(43,59,90,0.9); border-left: 3px solid var(--blue);
+    border-radius: 9px; padding: 10px 12px;
+  }
+  .qa-card.hot { border-left-color: var(--amber); }
+  .qa-card.warn { border-left-color: var(--red); }
+  .qa-q { font-size: 13px; font-weight: 800; color: #f8fafc; margin-bottom: 4px; display: flex; align-items: baseline; gap: 6px; }
+  .qa-tag {
+    display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 4px;
+    background: var(--blue-soft); color: #7dd3fc; flex-shrink: 0;
+  }
+  .qa-card.hot .qa-tag { background: var(--amber-soft); color: #fcd34d; }
+  .qa-card.warn .qa-tag { background: var(--red-soft); color: #fda4af; }
+  .qa-a { font-size: 12.2px; color: #cbd5e1; line-height: 1.52; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; display: inline-block; }
+  .b-amber { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+  .b-orange { background: var(--orange-soft); color: #fdba74; border: 1px solid rgba(251,146,60,0.45); }
+  .b-green { background: var(--green-soft); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); }
+  .b-red { background: var(--red-soft); color: #fda4af; border: 1px solid rgba(244,63,94,0.45); }
+  .b-blue { background: var(--blue-soft); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
+  .text-red { color: #fb7185; }
+  .text-green { color: #34d399; }
+  .text-amber { color: #fbbf24; }
+  .text-blue { color: #38bdf8; }
+  .muted { color: var(--muted); }
+  .mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .mini-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .mini-box { background: var(--bg2); border: 1px solid rgba(43,59,90,0.85); border-radius: 9px; padding: 9px 10px; }
+  .mini-box .lbl { font-size: 11.5px; color: var(--muted); }
+  .mini-box .val { font-size: 17px; font-weight: 800; margin-top: 2px; word-break: break-word; }
+  .mini-box .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.3px; table-layout: fixed; }
+  th, td { padding: 8px 8px; border-bottom: 1px solid rgba(43,59,90,0.65); text-align: left; vertical-align: top; word-break: break-word; }
+  th { background: #0f172a; color: #cbd5e1; font-weight: 700; font-size: 11.5px; }
+  tr.clickable { cursor: pointer; transition: background .12s; }
+  tr.clickable:hover { background: rgba(56,189,248,0.1); }
+  tr.selected-row { background: rgba(2,132,199,0.22); outline: 1px solid rgba(56,189,248,0.55); }
+  .row-hint { font-size: 11px; color: #7dd3fc; margin-top: 2px; }
+  .timeline { display: flex; flex-direction: column; gap: 8px; }
+  .tl-item {
+    display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; padding: 7px 9px;
+    background: var(--bg2); border-left: 3px solid var(--amber); border-radius: 6px; font-size: 12px;
+  }
+  .tl-item.ok { border-left-color: var(--green); }
+  .tl-item.bad { border-left-color: var(--red); }
+  .tl-item.wait { border-left-color: var(--blue); }
+  .tl-date { font-weight: 800; color: #fde68a; font-size: 11.5px; }
+  .tl-item.ok .tl-date { color: #6ee7b7; }
+  .tl-item.bad .tl-date { color: #fda4af; }
+  .tl-item.wait .tl-date { color: #7dd3fc; }
+  .slider-group { background: var(--bg2); border: 1px solid var(--bd); border-radius: 10px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .slider-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+  input[type="range"] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filter-pill {
+    cursor: pointer; background: var(--bg2); border: 1px solid var(--bd); color: var(--muted);
+    font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; transition: all .12s;
+  }
+  .filter-pill:hover { border-color: var(--blue); color: var(--txt); }
+  .filter-pill.active { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+  .search-input { background: var(--bg2); border: 1px solid var(--bd); color: var(--txt); font-size: 12.5px; padding: 6px 10px; border-radius: 8px; min-width: 160px; flex: 1 1 180px; }
+  .toggle-label {
+    display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12.5px; color: #e2e8f0;
+    background: rgba(15,23,42,0.7); border: 1px solid var(--bd); padding: 6px 10px; border-radius: 8px;
+  }
+  .svg-wrap { width: 100%; overflow: hidden; }
+  .svg-wrap svg { width: 100%; height: auto; display: block; }
+  .callout-bar { padding: 9px 12px; border-radius: 9px; font-size: 12.5px; border-left: 4px solid var(--amber); background: rgba(245,158,11,0.1); }
+  .callout-red { border-left-color: var(--red); background: rgba(244,63,94,0.1); }
+  .callout-blue { border-left-color: var(--blue); background: rgba(56,189,248,0.1); }
+  .footer { margin-top: 4px; text-align: center; font-size: 11.5px; color: var(--muted); padding: 8px 12px; border-top: 1px solid rgba(43,59,90,0.5); }
+  .light-card { background: var(--bg2); border: 1px solid var(--bd); border-top: 3px solid var(--green); border-radius: 10px; padding: 10px 12px; }
+  .light-card.yellow { border-top-color: var(--amber); }
+  .light-card.red { border-top-color: var(--red); }
+  .light-card h3 { margin: 0 0 6px; font-size: 13.5px; }
+  .light-card ul { margin: 0; padding-left: 18px; font-size: 12px; color: #cbd5e1; }
+  .light-card li { margin-bottom: 4px; }
+  .stock-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .kv-item { background: var(--bg2); border: 1px solid rgba(43,59,90,0.7); border-radius: 7px; padding: 6px 9px; font-size: 12px; }
+  .kv-item .k { color: var(--muted); font-size: 11px; }
+  .kv-item .v { font-weight: 700; margin-top: 1px; word-break: break-word; }
+  @media (max-width: 1180px) { .grid-2-hero { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3, .grid-2, .grid-2-wide, .rule-grid, .mini-grid-3 { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 680px) {
+    .app-shell { padding: 10px 10px 24px; }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tabs { grid-template-columns: minmax(0, 1fr); }
+    .mini-grid, .stock-kv { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="top-row">
+      <div class="brand">
+        <div class="eyebrow">FLAGSHIP WAR-ROOM｜2026-12-21 全日官方完整版（含 T86／央行匯率）・全面去識別化</div>
+        <h1>台灣機器人六檔：現在能買嗎？× Optimus 第三代量產戰情室</h1>
+        <p>已補齊 2026/12/21 官方收盤（MI_INDEX）、三大法人總額（BFI82U +602.88 億）、個股 T86 明細與央行匯率 33.032；MI_MARGN 融資餘額待 21:00 後覆核</p>
+      </div>
+      <div class="top-actions">
+        <span class="verdict-pill">T86 揭曉｜盟立天量外資轉賣 -240・直得大倒 -1,191・新代連 7 賣等止賣</span>
+        <button class="btn btn-primary" id="btnAudio" type="button">🎧 收聽盤後 Podcast</button>
+        <a class="btn" href="./brief.pdf" target="_blank" rel="noopener">📄 開啟三頁戰情 PDF</a>
+      </div>
+    </div>
+
+    <div class="audio-drawer" id="audioDrawer">
+      <audio id="podcastAudio" controls preload="none">
+        <source src="./podcast.mp3" type="audio/mpeg">
+        <source src="./每日投資科技筆記_2026-12-21_大盤暴漲1083點但盟立爆7萬5千張翻黑1221盤後機器人六檔誰能買誰別追.mp3" type="audio/mpeg">
+        您的瀏覽器不支援音訊播放。
+      </audio>
+      <div class="audio-meta">🎧 小晨 × 小宇｜12/21 盤後更新版：大盤暴漲1083點但盟立爆7.5萬張翻黑！機器人六檔誰能買誰別追（-16 LUFS）</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">12/21 加權／央行匯率</div>
+        <div class="kpi-val text-green">39,521 <span style="font-size:13px;font-weight:700;">(+2.82%)</span></div>
+        <div class="kpi-sub">漲 +1,083 點｜台幣收 33.032 (升 7.3 分・連 2 升)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">大盤三大法人（BFI82U）</div>
+        <div class="kpi-val text-green">+602.88 億</div>
+        <div class="kpi-sub">外資 +472.2 億・投信 +32.9 億・自營 +97.8 億</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">盟立 7.56 萬張 T86 真相</div>
+        <div class="kpi-val text-red">外資轉賣 -240</div>
+        <div class="kpi-sub">投信 +628／合計僅 +319 張・明顯對倒</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">唯一零題材費首選</div>
+        <div class="kpi-val text-green">新代 14.1x (A)</div>
+        <div class="kpi-sub">外資連 7 賣 (-198)・投信 +102 土洋對作</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">直得大倒貨 × 禁買紅線</div>
+        <div class="kpi-val text-red">直得外資 -1,191</div>
+        <div class="kpi-sub">全球傳動外資 +749 但 D 級禁買盯 12/22</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="p1" type="button">01｜核心結論：現在能買嗎？× 五大熱問</button>
+    <button class="tab-btn" data-tab="p2" type="button">02｜產業背景：Optimus 量產 × 國際逆順風</button>
+    <button class="tab-btn" data-tab="p3" type="button">03｜進階工具：動態試算滑桿 ＆ 進出對帳</button>
+    <button class="tab-btn" data-tab="p4" type="button">04｜深度查核：個股盯盤卡 × 驗證清單 × [A/B/C]</button>
+  </nav>
+
+  <!-- TAB 01: CONCLUSION FIRST (DEFAULT HOME) -->
+  <section class="panel-stack active" id="p1">
+    <div class="hero-banner">
+      <div class="hero-title">
+        <h2>盤後總結論：T86 揭曉籌碼撕裂｜不追漲停上銀、避開外資轉賣盟立與大倒直得，首選新代等止賣</h2>
+        <span class="badge b-green">已補齊 12/21 官方 T86 ＆ 央行匯率 33.032</span>
+      </div>
+      <div class="rule-grid">
+        <div class="rule-box">
+          <div class="rl">① 買不買？</div>
+          <div class="rv"><b>主要等新代（7750）</b>：盤中低 1,575 守住，投信回補 +102 張但<b>外資連 7 賣（今 -198）</b>，續等止賣且收盤落 1,440～1,600。<b>上銀</b>投信狂掃鎖停 382.5 仍等 296～313。<b>全球傳動不得買進</b>。</div>
+        </div>
+        <div class="rule-box">
+          <div class="rl">② 買多少？</div>
+          <div class="rv">合計不超過<b>總資金 5%</b>：首選新代上限 <b>3%</b>、次選上銀上限 <b>2%</b>，一律各分三批進場，不在爆天量高乖離區間一次押滿。</div>
+        </div>
+        <div class="rule-box">
+          <div class="rl">③ 什麼時候認錯？</div>
+          <div class="rv">買進均價跌 <b>10%</b> 無條件全賣、<b>不往下攤平</b>（單檔最大風險僅總資金 0.29%／0.20%，合計 ≤0.48%）；公司出現基本面壞消息不看價格全賣。</div>
+        </div>
+      </div>
+      <div class="live-ticker">
+        <b>📡 2026/12/21 全日官方完整對帳（MI_INDEX + BFI82U + T86 + 央行）：</b>加權 <b>39,520.69（+1,083.31）</b>、三大法人 <b>+602.88 億</b>、央行台幣收 <b>33.032（升 7.3 分，創近 2 週新高）</b>──
+        <b>盟立</b>爆 75,598 張翻黑收 195.5（T86 <b>外資轉賣 -240</b>、投信 +628、合 +319）；
+        <b>直得</b>翻黑 125（<b>外資大倒 -1,191</b>、投信 0）；
+        <b>上銀</b>鎖漲停 382.5（<b>投信狂掃 +2,735</b>、外資 +1,599、合 +4,693）；
+        <b>大銀微</b>收 311（外資 +2,033）；
+        <b>新代</b>收 1,630（<b>外資 -198 連 7 賣</b>、投信 +102）；
+        <b>全球傳動</b>收 66.7（外資 +749、投信 0）。<i>（MI_MARGN 12/21 融資餘額尚未公布，先沿用 12/18 融資口徑。）</i>
+      </div>
+    </div>
+
+    <div class="subgrid grid-2-hero">
+      <div class="card">
+        <h2>這六檔現在適合買入嗎？12/21 盤後總決策一覽表 <span class="badge b-blue">點擊任一列跳轉深度盯盤卡 →</span></h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:15%;">排序／個股</th>
+              <th style="width:18%;">12/21 收盤<br><span style="font-weight:400;color:#94a3b8;">(漲跌／成交張)</span></th>
+              <th style="width:14%;">現在能買嗎</th>
+              <th style="width:16%;">可以買的價位<br><span style="font-weight:400;color:#94a3b8;">＆ 觸發條件</span></th>
+              <th style="width:14%;">新 2027 PE<br><span style="font-weight:400;color:#94a3b8;">(同業／體質)</span></th>
+              <th style="width:23%;">一句話白話理由</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+        <div class="callout-bar callout-blue" style="font-size:12px;">
+          <b>今日最大收穫：</b>同樣都是「機器人題材」，大盤暴漲 1,083 點時，<b>盟立爆 7.56 萬張避雷針翻黑、直得爆 3.6 倍量翻黑</b>，唯有<b>新代量縮守住 1,575 支撐區</b>──好資產跟純題材在爆量日立刻現形。
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>市場最關心的五大直球問答（12/21 盤後版） <span class="badge b-amber">白話一次看懂</span></h2>
+        <div class="qa-list">
+          <div class="qa-card warn">
+            <div class="qa-q"><span class="qa-tag">Q1</span>T86 揭曉！盟立爆 75,598 張翻黑是誰倒的貨？</div>
+            <div class="qa-a"><b>真相揭曉：法人合計才買 +319 張，外資反手轉賣 -240 張（投信 +628、自營 -70）！</b>代表 151.4 億天量避雷針絕非法人大舉吃貨，主因衝過 202.8 元 CB 轉換價後的<b>當沖、22.2% 高融資與套利對倒</b>。加上 30 萬顆才損平、業外占 57%、體質 C 級，維持不買。</div>
+          </div>
+
+          <div class="qa-card hot">
+            <div class="qa-q"><span class="qa-tag">Q2</span>上銀投信狂掃 2,735 張鎖漲停 382.5，還能追嗎？</div>
+            <div class="qa-a"><b>更不建議追！</b>今天三大法人合買 +4,693 張鎖停，但 2027E 本益比已達 <b>30.0 倍</b>（同業 15.2x 的近兩倍），且<b>已漲破一年基準參考價 376 元</b>；對比同業合理價 194 元，<b>題材費暴增至 189 元</b>。已接單萬支滑軌 10 萬台僅貢獻 EPS +0.17 元，沒回 296～313 元絕不追高。</div>
+          </div>
+
+          <div class="qa-card">
+            <div class="qa-q"><span class="qa-tag">Q3</span>新代今天外資止賣了嗎？直得爆量翻黑誰在賣？</div>
+            <div class="qa-a"><b>新代呈現土洋對作</b>：投信回補 +102 張、低點 1,575 踩買區有守，但<b>外資仍賣超 -198 張（正式連 7 賣，累計 -1,265 張）</b>，還沒觸發綠燈買點，續等外資止賣。至於<b>直得則遭外資大倒 -1,191 張</b>（投信連 87 日掛零），完全印證 41.7x 高估風險。</div>
+          </div>
+
+          <div class="qa-card warn">
+            <div class="qa-q"><span class="qa-tag">Q4</span>明天 12/22 全球傳動法說，外資今買 749 張能跟嗎？</div>
+            <div class="qa-a"><b>不能！</b>投信依舊掛零，收 66.7 後 PE 飆至 37.5x（貴同業 147%）。大溪賣廠 1.1 億屬 2027Q1 一次性利益不算本業、CB3 剛收足 3.01 億用於償債；淨負債 32 億占市值 44%、近四季營業現金流 -9.1 億、<b>Altman Z 僅 1.32</b>，維持 D 級禁買。</div>
+          </div>
+
+          <div class="qa-card hot">
+            <div class="qa-q"><span class="qa-tag">Q5</span>Optimus 真的開工了，接下來要盯哪幾個時間點？</div>
+            <div class="qa-a">12 月週產約 2,000 台（但馬斯克 6 次承諾僅 1 次準時，外部客戶交付等 2027 底）。近期四大關鍵日：① <b>今晚 21:00 後補核 MI_MARGN 融資餘額</b>；② <b>明日 12/22 全球傳動法說</b>；③ <b>12/29 中國 200 Nm 關節出口管制生效</b>；④ <b>1 月中 V3 亮相與 1 月底特斯拉法說產量</b>。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 02: INDUSTRY CONTEXT -->
+  <section class="panel grid-3" id="p2">
+    <div class="col-stack">
+      <div class="card">
+        <h2>馬斯克 6 大承諾履約檢視 <span class="badge b-red">僅 1 項準時</span></h2>
+        <div class="timeline">
+          <div class="tl-item bad"><div class="tl-date">2022/4</div><div>喊話 2023 量產 → <b>延後約 3 年</b>（2026/10 才早期生產）</div></div>
+          <div class="tl-item bad"><div class="tl-date">2024/6</div><div>2026 可能對外銷售 → <b>延至 2027 年底</b></div></div>
+          <div class="tl-item bad"><div class="tl-date">2026/1</div><div>Q1 公開第三代 → <b>已晚 8 個月以上</b></div></div>
+          <div class="tl-item bad"><div class="tl-date">2026/10</div><div>示範影片「一個月左右」→ <b>逾期未發布</b></div></div>
+          <div class="tl-item ok"><div class="tl-date">2026/10</div><div>2026 年底前開工生產 → <b>準時（唯一達陣）</b></div></div>
+          <div class="tl-item wait"><div class="tl-date">2026/12</div><div>每週 2 萬台至少要一年 → <b>待驗證（換算 2027 需 68 萬台）</b></div></div>
+        </div>
+        <div class="callout-bar">
+          <b>白話重點：</b>2027 上半年的零件出貨是真的（來自特斯拉自家訓練場計畫），但<b>外部客戶真實需求要到 2027 年底才驗證</b>。
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Optimus 關節成本拆解（BOM 占 1/3～1/2） <span class="badge b-blue">核心零件</span></h2>
+        <div class="mini-grid">
+          <div class="mini-box"><div class="lbl">身體關節模組</div><div class="val text-blue">28 個</div><div class="sub">旋轉 14 ＋ 線性 14</div></div>
+          <div class="mini-box"><div class="lbl">第三代雙手／前臂</div><div class="val text-amber">~50 個小模組</div><div class="sub">每手 22 自由度（腱繩）</div></div>
+          <div class="mini-box"><div class="lbl">行星滾柱螺桿（最貴）</div><div class="val text-green">14%～20%</div><div class="sub">瑞士 GSA 為首；上銀尚無單</div></div>
+          <div class="mini-box"><div class="lbl">諧波減速機</div><div class="val text-amber">~7%</div><div class="sub">日電產居首；盟英直接出貨</div></div>
+        </div>
+        <p style="margin:0;font-size:12px;color:#cbd5e1;">2026H1 全球人形機器人實際出貨僅 <b>1.91 萬台（97% 來自中國廠商）</b>。2027 全球預估：高盛模型 15 萬／訪談專家 20 萬／摩根大通 22 萬台。</p>
+      </div>
+    </div>
+
+    <div class="col-stack">
+      <div class="card">
+        <h2>2027 每週產量三情境爬坡 vs 馬斯克口徑 <span class="badge b-blue">SVG 趨勢</span></h2>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 560 275" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Optimus 2027 每週產量情境圖">
+            <rect x="0" y="0" width="560" height="275" rx="8" fill="#0d1526"/>
+            <g stroke="#24324c" stroke-width="1">
+              <line x1="58" y1="225" x2="532" y2="225"/>
+              <line x1="58" y1="178" x2="532" y2="178" stroke-dasharray="3 3"/>
+              <line x1="58" y1="130" x2="532" y2="130" stroke-dasharray="3 3"/>
+              <line x1="58" y1="82" x2="532" y2="82" stroke-dasharray="3 3"/>
+              <line x1="58" y1="35" x2="532" y2="35" stroke-dasharray="3 3"/>
+            </g>
+            <g fill="#94a3b8" font-size="11" text-anchor="end">
+              <text x="51" y="229">0</text><text x="51" y="182">5,000</text><text x="51" y="134">10,000</text><text x="51" y="86">15,000</text><text x="51" y="39">20,000</text>
+            </g>
+            <g fill="#94a3b8" font-size="11" text-anchor="middle">
+              <text x="72" y="244">26/11</text><text x="132" y="244">26/12</text><text x="220" y="244">27/03</text><text x="320" y="244">27/06</text><text x="420" y="244">27/09</text><text x="518" y="244">27/12</text>
+            </g>
+            <polyline fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="6 4" points="132,206 420,35 518,35"/>
+            <text x="422" y="26" fill="#cbd5e1" font-size="11" font-weight="700">馬斯克口徑 (~68萬台/年)</text>
+            <polyline fill="none" stroke="#f59e0b" stroke-width="2.6" points="132,206 220,192 320,173 420,152 518,130"/>
+            <text x="430" y="124" fill="#fbbf24" font-size="11" font-weight="700">樂觀 30萬台</text>
+            <polyline fill="none" stroke="#38bdf8" stroke-width="2.8" points="132,206 518,206"/>
+            <text x="430" y="199" fill="#38bdf8" font-size="11" font-weight="700">基準 10萬台 (2,000/週)</text>
+            <polyline fill="none" stroke="#10b981" stroke-width="2.2" points="132,206 165,219 518,219"/>
+            <text x="430" y="216" fill="#34d399" font-size="10.5" font-weight="700">保守 3萬台</text>
+            <circle cx="72" cy="211" r="4.5" fill="#f43f5e"/>
+            <circle cx="132" cy="206" r="5" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+            <text x="72" y="198" fill="#fda4af" font-size="10" text-anchor="middle">11月~1,500</text>
+            <text x="148" y="192" fill="#e2e8f0" font-size="10">12月~2,000 (德銀)</text>
+            <text x="58" y="264" fill="#94a3b8" font-size="10.5">註：單位「台／週」。基準情境 10 萬台已占高盛專家 2027 全球所有廠牌預估 (20 萬台) 之一半。</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>12/21 官方 T86 三大法人明細（單日＆近 5 日重算） <span class="badge b-green">TWSE T86 已補齊</span></h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:19%;">個股</th>
+              <th style="width:16%;">外資 12/21</th>
+              <th style="width:15%;">投信 12/21</th>
+              <th style="width:16%;">合計 12/21</th>
+              <th style="width:18%;">近5日合計</th>
+              <th style="width:16%;">融資(12/18)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><b>新代 7750</b></td><td class="text-red">-198 (連7)</td><td class="text-green">+102</td><td class="text-red">-106</td><td class="text-red">-555 (外-988)</td><td>7.2%</td></tr>
+            <tr><td><b>上銀 2049</b></td><td class="text-green">+1,599</td><td class="text-green">+2,735</td><td class="text-green">+4,693</td><td class="text-green">+8,164</td><td>6.6%</td></tr>
+            <tr><td><b>大銀 4576</b></td><td class="text-green">+2,033</td><td class="text-green">+17</td><td class="text-green">+2,018</td><td class="text-green">+4,691</td><td>8.5%</td></tr>
+            <tr><td><b>盟立 2464</b></td><td class="text-red">-240 (轉賣)</td><td class="text-green">+628</td><td>+319</td><td class="text-green">+9,348</td><td class="text-red">22.2%</td></tr>
+            <tr><td><b>直得 1597</b></td><td class="text-red">-1,191</td><td>0 (連87)</td><td class="text-red">-1,094</td><td class="text-red">-401</td><td>6.8%</td></tr>
+            <tr><td><b>全球傳動</b></td><td class="text-green">+749</td><td>0</td><td class="text-green">+716</td><td class="text-green">+5,628</td><td class="text-amber">15.6%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-stack">
+      <div class="card">
+        <h2>結構拉扯：3 股逆風 vs 1 股順風 <span class="badge b-blue">產業紅隊</span></h2>
+        <div class="mini-box" style="border-left:3px solid var(--red);">
+          <div class="lbl text-red">逆風 ①｜價格戰急殺</div>
+          <div style="font-size:12.5px;margin-top:3px;">德銀估綠的諧波減速機均價 <b>2026 年降 20%</b>（至 875 人民幣）、<b>2027 年再降 15%</b>（至 750 人民幣）。</div>
+        </div>
+        <div class="mini-box" style="border-left:3px solid var(--red);">
+          <div class="lbl text-red">逆風 ②｜特斯拉自製化（EMAG 申報）</div>
+          <div style="font-size:12.5px;margin-top:3px;">已向德國聯邦卡特爾局申報並設立 <b>Tesla Machining Technologies Management SE</b> 收購精密機床廠 <b>EMAG</b> 資產，瞄準齒輪與螺桿設備。</div>
+        </div>
+        <div class="mini-box" style="border-left:3px solid var(--red);">
+          <div class="lbl text-red">逆風 ③｜中國產能過剩逼近千萬套</div>
+          <div style="font-size:12.5px;margin-top:3px;">中國零件廠規劃行星滾柱螺桿產能已逼近千萬套，量產稍有延後即轉庫存壓力。</div>
+        </div>
+        <div class="mini-box" style="border-left:3px solid var(--green);">
+          <div class="lbl text-green">順風｜中國 12/29 關節出口管制生效</div>
+          <div style="font-size:12.5px;margin-top:3px;">商務部對軍民兩用足式機器人與高扭力關節（<b>≥200 Nm</b>）設出口許可，強化<b>台灣與泰國（盟英泰國廠）</b>非中供應鏈價值。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>已補齊的 12 月重大核實缺口 <span class="badge b-green">紅隊查證</span></h2>
+        <div style="font-size:12.3px;display:flex;flex-direction:column;gap:7px;">
+          <div class="mini-box">
+            <b>全球傳動 4540 法說：</b>確認 <b>2026/12/22（明日）14:30</b> 德信綜合證券法說會（台北新生南路一段 50 號 3F）。
+          </div>
+          <div class="mini-box">
+            <b>全球傳動 賣廠＋CB3：</b>10 月底公告出售桃園大溪廠房土地（總價 <b>10.77 億</b>、利益近 <b>1.1 億</b>，2027Q1 認列，屬一次性不算本業）；<b>CB3（3 億元、0% 票息）</b>已於 12/03 收足 3.01 億。
+          </div>
+          <div class="mini-box">
+            <b>新代 7750 擴產核實：</b>2026 機械手臂銷量估達 <b>2,500 支（翻倍）</b>；蘇州二廠、馬來西亞二廠、印度新廠 2027Q1 起投產，產能擴至 <b>2.6 倍</b>。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 03: INTERACTIVE SLIDERS & EXECUTION -->
+  <section class="panel grid-2" id="p3">
+    <div class="col-stack">
+      <div class="card">
+        <h2>引擎 A｜Optimus 2027 產量 → 盟立／上銀貢獻試算器 <span class="badge b-blue">即時滑桿</span></h2>
+        <div class="slider-group">
+          <div class="slider-head">
+            <span>2027 年特斯拉 Optimus 預估產量</span>
+            <span class="text-blue" id="optVolLbl">10 萬台／年（約 1,923 台／週）</span>
+          </div>
+          <input type="range" id="optVol" min="1" max="50" step="1" value="10">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;">
+            <span>1 萬</span><span>保守 3 萬</span><span>基準 10 萬</span><span>樂觀 30 萬</span><span>50 萬台</span>
+          </div>
+        </div>
+
+        <label class="toggle-label">
+          <input type="checkbox" id="hiwinScrew">
+          <span>假設情境：上銀額外拿下「行星滾柱螺桿」人形訂單（目前 <b>尚無訂單</b>，單價 12,000 元 × 20% 份額）</span>
+        </label>
+
+        <div class="mini-grid">
+          <div class="mini-box">
+            <div class="lbl">盟英減速機出貨量（份額 25%、上限 50 萬顆）</div>
+            <div class="val text-amber" id="mlQty">35.0 萬顆</div>
+            <div class="sub" id="mlBE">損平門檻 30 萬顆 → 已過損平 117%</div>
+          </div>
+          <div class="mini-box">
+            <div class="lbl">盟立增額營收（占 2026 基期 102.8 億）</div>
+            <div class="val text-blue" id="mlRev">12.3 億元（11.9%）</div>
+            <div class="sub">每台 14 顆 × 3,500 元</div>
+          </div>
+          <div class="mini-box">
+            <div class="lbl">上銀增額營收（占 2026 基期 306.5 億）</div>
+            <div class="val text-green" id="hwRev">5.0 億元（1.6%）</div>
+            <div class="sub" id="hwNote">僅計已接單小型滑軌等（假設情境）</div>
+          </div>
+          <div class="mini-box">
+            <div class="lbl">上銀增額 EPS（淨利率 12%、股數 3.54 億）</div>
+            <div class="val text-green" id="hwEps">+0.17 元</div>
+            <div class="sub" id="hwEpsPct">占 2027E 整合 EPS 12.75 元之 1.3%</div>
+          </div>
+        </div>
+        <div class="callout-bar callout-blue" id="simSummary"></div>
+      </div>
+
+      <div class="card">
+        <h2>引擎 B｜首選雙雄「進場均價 × 目標本益比」風報比試算器 <span class="badge b-green">即時風控</span></h2>
+        <div class="pill-row">
+          <button class="filter-pill active" type="button" data-pick="7750">新代 7750（上限總資金 3%）</button>
+          <button class="filter-pill" type="button" data-pick="2049">上銀 2049（上限總資金 2%）</button>
+        </div>
+        <div class="slider-group">
+          <div class="slider-head">
+            <span>模擬買進均價</span>
+            <span class="text-amber" id="entryPriceLbl">1,563 元</span>
+          </div>
+          <input type="range" id="entryPrice" min="1350" max="1750" step="5" value="1563">
+        </div>
+        <div class="slider-group">
+          <div class="slider-head">
+            <span>2027 年目標本益比（整合 EPS：<span id="pickEpsLbl">115.97</span> 元）</span>
+            <span class="text-blue" id="targetPeLbl">18.3 倍</span>
+          </div>
+          <input type="range" id="targetPe" min="12" max="35" step="0.5" value="18.3">
+        </div>
+        <div class="mini-grid-3">
+          <div class="mini-box">
+            <div class="lbl">停損價（均價 -10%）</div>
+            <div class="val text-red" id="stopLossVal">1,407 元</div>
+            <div class="sub" id="riskCapSub">單檔最大風險 ~0.30% 總資金</div>
+          </div>
+          <div class="mini-box">
+            <div class="lbl">目標價／潛在空間</div>
+            <div class="val text-green" id="targetPriceVal">2,122 元</div>
+            <div class="sub" id="upsideSub">+35.8%</div>
+          </div>
+          <div class="mini-box">
+            <div class="lbl">賺賠比（R:R）</div>
+            <div class="val text-blue" id="rrVal">3.6 : 1</div>
+            <div class="sub" id="rrJudge">達標（≥2.0 : 1）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-stack">
+      <div class="card">
+        <h2>首選雙雄 12/21 收盤進場訊號紅黃綠燈對帳表 <span class="badge b-amber">12/21 官方收盤</span></h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:24%;">檢核項目</th>
+              <th style="width:38%;">第 1 名｜新代 7750（收 1,630）</th>
+              <th style="width:38%;">第 2 名｜上銀 2049（收 382.5）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>價格落點</b></td>
+              <td><span class="badge b-amber">🟡 回測有守</span><br>收 1,630（盤中低 1,575 進買區 1,440～1,600）</td>
+              <td><span class="badge b-red">🔴 嚴重偏高</span><br>漲停 382.5 高出上限 313 達 <b>+22%</b>、破基準 376</td>
+            </tr>
+            <tr>
+              <td><b>法人籌碼</b></td>
+              <td><span class="badge b-red">🔴 外資連 7 賣</span><br>12/21 外資 <b>-198</b>（累計 -1,265）／投信 +102</td>
+              <td><span class="badge b-green">🟢 三大法人大買</span><br>12/21 外資 +1,599／<b>投信狂掃 +2,735</b></td>
+            </tr>
+            <tr>
+              <td><b>估值對比同業</b></td>
+              <td><span class="badge b-green">🟢 便宜 31%</span><br>2027 PE 14.1x vs 同業 20.4x（零題材費）</td>
+              <td><span class="badge b-red">🔴 貴 97%</span><br>2027 PE <b>30.0x</b> vs 同業 15.2x（題材費 189 元）</td>
+            </tr>
+            <tr>
+              <td><b>分批節奏</b></td>
+              <td>① 1,515～1,600（外資止賣）<br>② 1,440～1,515（不破低收紅）<br>③ 站上 1,665 放量補齊</td>
+              <td>① 305～313（收紅且法人買）<br>② 296～305（月線安全價）<br>③ 站回 5 日線且價 ≤313 補齊</td>
+            </tr>
+            <tr>
+              <td><b>取消加碼／停損</b></td>
+              <td>收破 1,440 取消未成交；均價 -10%（約 1,406）全賣</td>
+              <td>收破 296 取消未成交；均價 -10%（約 274）全賣</td>
+            </tr>
+            <tr>
+              <td><b>兩段停利計畫</b></td>
+              <td>① 1,885～1,950 賣 1/3（停損移成本）<br>② 2,087～2,163 再賣 1/3；餘破月線出</td>
+              <td>① 344～352 賣 1/3（停損移成本）<br>② 376～381 再賣 1/3；餘破月線出</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>六檔 2027E 本益比（12/21 收盤重算）vs 同業中位數 <span class="badge b-blue">SVG 橫條</span></h2>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 540 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="12月21日本益比同業對照圖">
+            <rect x="0" y="0" width="540" height="245" rx="8" fill="#0d1526"/>
+            <g fill="#cbd5e1" font-size="11.5" font-weight="700">
+              <text x="14" y="34">新代 7750</text>
+              <text x="14" y="70">上銀 2049</text>
+              <text x="14" y="106">大銀 4576</text>
+              <text x="14" y="142">盟立 2464</text>
+              <text x="14" y="178">直得 1597</text>
+              <text x="14" y="214">全球傳動</text>
+            </g>
+            <g stroke="#24324c" stroke-width="1">
+              <line x1="100" y1="14" x2="100" y2="226"/>
+              <line x1="184" y1="14" x2="184" y2="226" stroke-dasharray="3 3"/>
+              <line x1="268" y1="14" x2="268" y2="226" stroke-dasharray="3 3"/>
+              <line x1="352" y1="14" x2="352" y2="226" stroke-dasharray="3 3"/>
+              <line x1="436" y1="14" x2="436" y2="226" stroke-dasharray="3 3"/>
+            </g>
+            <rect x="100" y="20" width="118.4" height="10" rx="2" fill="#10b981"/>
+            <rect x="100" y="32" width="171.4" height="10" rx="2" fill="#3b82f6"/>
+            <text x="278" y="34" fill="#6ee7b7" font-size="11" font-weight="700">14.1x（同業 20.4x｜便宜 31%）</text>
+            <rect x="100" y="56" width="252.0" height="10" rx="2" fill="#f43f5e"/>
+            <rect x="100" y="68" width="127.7" height="10" rx="2" fill="#3b82f6"/>
+            <text x="358" y="70" fill="#fda4af" font-size="11" font-weight="700">30.0x（貴 97%↑）</text>
+            <rect x="100" y="92" width="306.6" height="10" rx="2" fill="#f43f5e"/>
+            <rect x="100" y="104" width="171.4" height="10" rx="2" fill="#3b82f6"/>
+            <text x="412" y="106" fill="#fda4af" font-size="11" font-weight="700">36.5x（貴 79%）</text>
+            <rect x="100" y="128" width="271.3" height="10" rx="2" fill="#f43f5e"/>
+            <rect x="100" y="140" width="157.9" height="10" rx="2" fill="#3b82f6"/>
+            <text x="378" y="142" fill="#fda4af" font-size="11" font-weight="700">32.3x（貴 72%）</text>
+            <rect x="100" y="164" width="350.3" height="10" rx="2" fill="#e11d48"/>
+            <rect x="100" y="176" width="127.7" height="10" rx="2" fill="#3b82f6"/>
+            <text x="456" y="178" fill="#fda4af" font-size="11" font-weight="700">41.7x</text>
+            <rect x="100" y="200" width="315.0" height="10" rx="2" fill="#f43f5e"/>
+            <rect x="100" y="212" width="127.7" height="10" rx="2" fill="#3b82f6"/>
+            <text x="421" y="214" fill="#fda4af" font-size="11" font-weight="700">37.5x（貴 147%）</text>
+            <g fill="#94a3b8" font-size="10.5" text-anchor="middle">
+              <text x="100" y="238">0x</text><text x="184" y="238">10x</text><text x="268" y="238">20x</text><text x="352" y="238">30x</text><text x="436" y="238">40x</text>
+            </g>
+            <rect x="350" y="6" width="10" height="7" fill="#3b82f6"/><text x="364" y="13" fill="#94a3b8" font-size="10">同業中位數</text>
+            <rect x="432" y="6" width="10" height="7" fill="#f43f5e"/><text x="446" y="13" fill="#94a3b8" font-size="10">本檔 12/21</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 04: DEEP STOCK SCREENER + VERIFICATION + EVIDENCE -->
+  <section class="panel-stack" id="p4">
+    <div class="subgrid grid-2-wide">
+      <div class="card">
+        <h2>六檔供應鏈角色與體質篩選查核器 <span class="badge b-blue">點擊列檢視詳情</span></h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <div class="pill-row" id="stockFilters">
+            <button class="filter-pill active" type="button" data-filter="all">全部 6 檔</button>
+            <button class="filter-pill" type="button" data-filter="buyable">可等拉回買進</button>
+            <button class="filter-pill" type="button" data-filter="direct">直接／已接單</button>
+            <button class="filter-pill" type="button" data-filter="watch">高估觀望</button>
+            <button class="filter-pill" type="button" data-filter="ban">D 級禁買</button>
+          </div>
+          <input class="search-input" id="stockSearch" type="search" placeholder="搜尋股號／公司／關鍵零件…">
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18%;">排名／個股</th>
+              <th style="width:16%;">12/21 收盤</th>
+              <th style="width:14%;">新 2027 PE</th>
+              <th style="width:10%;">體質</th>
+              <th style="width:23%;">Optimus 角色</th>
+              <th style="width:19%;">紅隊結論</th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card" id="stockDetailCard">
+        <h2 id="detailTitle">選擇左側個股檢視深度盯盤卡 <span class="badge b-green" id="detailBadge">A 級</span></h2>
+        <div class="stock-kv" id="detailKvs"></div>
+        <div class="mini-box" id="detailRole"></div>
+        <div class="mini-box" style="border-left:3px solid var(--amber);" id="detailAction"></div>
+        <div class="mini-box" style="border-left:3px solid var(--red);" id="detailRisk"></div>
+      </div>
+    </div>
+
+    <div class="subgrid grid-2">
+      <div class="col-stack">
+        <div class="card">
+          <h2>七大關鍵觀察驗證清單 <span class="badge b-amber">2 好／2 壞啟動重評</span></h2>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:19%;">驗證時點</th>
+                <th style="width:22%;">事件</th>
+                <th style="width:41%;">好／壞消息門檻</th>
+                <th style="width:18%;">牽動標的</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><b>12/22 (明日)</b></td><td>全球傳動法說</td><td>本業毛利止穩、CB3 稀釋條款、現金流轉正時程</td><td>全球傳動</td></tr>
+              <tr><td><b>12/29</b></td><td>中國出口許可</td><td>≥200 Nm 關節管制是否加速美系轉單台泰</td><td>盟立、上銀</td></tr>
+              <tr><td><b>2027/1 月中</b></td><td>V3 公開亮相</td><td>好：非剪輯實機展示｜壞：再度延後</td><td>全族群情緒</td></tr>
+              <tr><td><b>2027/1 月底</b></td><td>特斯拉法說</td><td>好：證實週產 ≥2,000｜壞：未給或 &lt;1,000 台</td><td>盟立、上銀</td></tr>
+              <tr><td><b>2027/2、5 月</b></td><td>上銀法說</td><td>好：獲人形螺桿正式單｜壞：仍僅工業設備單</td><td>上銀題材費</td></tr>
+              <tr><td><b>2027 年中</b></td><td>週產與盟英</td><td>好：週產 ≥5,000、盟英 &gt;30 萬顆｜壞：&lt;10 萬顆</td><td>盟立溫度計</td></tr>
+              <tr><td><b>2027/10～11</b></td><td>外部客戶</td><td>好：試用轉正式採購｜壞：僅特斯拉廠內自用</td><td>全族群估值</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card">
+          <h2>綠／黃／紅三燈策略與 [A]／[B]／[C] 證據分級 <span class="badge b-green">紅隊邊界</span></h2>
+          <div class="mini-grid-3">
+            <div class="light-card">
+              <h3 class="text-green">🟢 綠燈（執行）</h3>
+              <ul><li>新代 1,440～1,600 且外資止賣</li><li>上銀 296～313 且收紅法人買</li><li>總資金上限 5%、-10% 停損</li></ul>
+            </div>
+            <div class="light-card yellow">
+              <h3 class="text-amber">🟡 黃燈（等待）</h3>
+              <ul><li>不追漲停上銀與爆量盟立</li><li>大銀 241 以上、直得 90 以上</li><li>覆核今晚 T86 法人動向</li></ul>
+            </div>
+            <div class="light-card red">
+              <h3 class="text-red">🔴 紅燈（禁買）</h3>
+              <ul><li>全球傳動 D 級禁買</li><li>2 壞消息看 344 / 169</li><li>基本面證偽無條件全賣</li></ul>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th style="width:16%;">等級</th><th style="width:28%;">涵蓋範圍</th><th style="width:56%;">來源與查證限制</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="badge b-green">[A] 官方</span></td><td>收盤、T86、匯率</td><td>證交所 12/21 MI_INDEX 官方收盤與成交量、BFI82U +602.88 億、<b>T86 個股三大法人明細</b>、<b>央行台幣官方收盤 33.032</b>（MI_MARGN 融資餘額待 21:00 後覆核）、季報、全球傳動 12/22 法說／賣廠／CB3、中國 12/29 管制。</td></tr>
+              <tr><td><span class="badge b-blue">[B] 機構</span></td><td>券商研報與外媒</td><td>德銀 12/4 通路查核（週產 1,500→2,000、減速機降價、EMAG 申報）、高盛與摩根大通 2027 預估、TSLA 盤前 $389～$393。</td></tr>
+              <tr><td><span class="badge b-amber">[C] 傳聞</span></td><td>供應鏈假設模型</td><td>特斯拉<b>未公布</b>供應商名單，各公司僅說「美系客戶」；單台用量、BOM 占比與營收試算皆為研究假設。「盟英千萬顆」傳聞已排除。</td></tr>
+            </tbody>
+          </table>
+          <div class="callout-bar" style="font-size:11.8px;">
+            <b>去識別化聲明：</b>已移除所有特定買方機構名稱、人名、內部文號與基金淨值金額／張數口徑，統一採總資金百分比呈現；僅供研究參考，非投資建議。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    Optimus Gen 3 量產查核 × 台股機器人六檔旗艦決策戰情室（2026-12-21 盤後更新）｜100% 原生離線單檔・零外部 CDN・全面去識別化｜僅供研究參考，非投資建議
+  </footer>
+</div>
+
+<script>
+(function() {
+  var stocks = [
+    {
+      rank: 1, code: "7750", name: "新代", close: "1,630", chg: "平盤 0.00｜2,484張", iCls: "text-green",
+      ohlc: "開 1,610／高 1,740／低 1,575",
+      ref: "2,125 (+30%)", cons: "1,971 (+21%)",
+      eps: "90.12 / 115.97 / 127.24", pe: "14.1x", peer: "20.4x（便宜 31%）", grade: "A", badgeCls: "b-green",
+      vBadge: "b-amber", vShort: "🟡 等拉回買", buyZone: "1,440～1,600 元", buyCond: "外資連 7 賣待止賣",
+      oneLiner: "零題材費；外資 -198（連 7 賣）但投信 +102 回補。",
+      z: "7.1（安全）", cash: "淨現金 +68.1 億／FCF +18.9 億", opm: "27.0%", chip: "12/21 外-198(連7,-1,265)/投+102/自-10｜近5日-555",
+      role: "間接（賣加工減速機與螺桿之機台大腦，零題材費）。2026 機械手臂銷量估翻倍至 2,500 支，2027Q1 全球三新廠投產、產能擴至 2.6 倍。",
+      action: "等拉回買｜1,440～1,600 元分三批（總資金上限 3%），首條件須見外資當天止賣；停損均價 -10%（約 1,406），停利 1,885～1,950／2,087～2,163。",
+      risk: "中國營收占約九成；存貨 39.8 億、收款 129 天，FCF 僅占獲利 43%；Q3 毛利 44.44% 略低前三季平均 45.31%。",
+      tags: ["buyable"], verdict: "等拉回買"
+    },
+    {
+      rank: 2, code: "2049", name: "上銀", close: "382.5", chg: "漲停 +9.91%｜25,024張", iCls: "text-red",
+      ohlc: "開 350.5／高 382.5／低 350",
+      ref: "376 (-1.7%)", cons: "344 (-10.1%)",
+      eps: "10.30 / 12.75 / 13.62", pe: "30.0x", peer: "15.2x（貴 97%）", grade: "B+", badgeCls: "b-blue",
+      vBadge: "b-amber", vShort: "🟡 更便宜才買", buyZone: "296～313 元", buyCond: "已漲破基準價 376",
+      oneLiner: "投信狂掃 +2,735 鎖漲停；題材費 189 元不追。",
+      z: "4.39（安全）", cash: "淨現金 -3.3 億／FCF +35.2 億", opm: "17.8%", chip: "12/21 外+1,599/投+2,735/自+358｜近5日+8,164",
+      role: "已接美系人形機器人約萬支小型線性滑軌（估值僅 0.05～0.15 億）；手部螺桿未獲採用；最值錢行星滾柱螺桿年底具量產能力但尚無訂單。",
+      action: "更便宜才買｜296～313 元分三批（總資金上限 2%），不拉回不追；停損約 274 元，停利 344～352／376～381。同業尺約值 194 元（含 189 元題材費）。",
+      risk: "2022～2023 獲利高峰時僅 12～20 倍本益比；ROE 約 8%；Q3 毛利含退稅與匯兌一次性約 1.1 個百分點。",
+      tags: ["buyable", "direct"], verdict: "更便宜才買"
+    },
+    {
+      rank: 3, code: "4576", name: "大銀微系統", close: "311", chg: "+7.99%｜17,462張", iCls: "text-amber",
+      ohlc: "開 297／高 316.5／低 296",
+      ref: "268 (-13.8%)", cons: "230 (-26.0%)",
+      eps: "6.15 / 8.52 / 10.39", pe: "36.5x", peer: "20.4x（貴 79%）", grade: "B+", badgeCls: "b-blue",
+      vBadge: "b-orange", vShort: "🟠 等便宜", buyZone: "241 元以下", buyCond: "230 以下具緩衝",
+      oneLiner: "外資續買 +2,033 但連 4 停打開爆 2.5 倍量換手。",
+      z: "4.69（安全）", cash: "淨現金 -0.6 億／FCF +4.3 億", opm: "24.3%", chip: "12/21 外+2,033/投+17/自-32｜近5日+4,691",
+      role: "無公開人形機器人訂單；強項為半導體與矽光子奈米級定位平台（關鍵元件自製 85%），力矩馬達隨上銀集團推廣。",
+      action: "等便宜｜241 元以下再評估（230 元以下具緩衝）。若買進須與上銀合併限額（上限總資金 2%、停損 -8%）。",
+      risk: "12/21 漲停 316.5 打開爆 17,462 張（2.5 倍量）、20 日狂飆逾倍；存貨周轉 177 天。",
+      tags: ["watch"], verdict: "等便宜"
+    },
+    {
+      rank: 4, code: "2464", name: "盟立", close: "195.5", chg: "-1.51%｜75,598張", iCls: "text-red",
+      ohlc: "開 200／高 210／低 191",
+      ref: "196 (+0.3%)", cons: "169 (-13.6%)",
+      eps: "4.45 / 6.05 / 7.40", pe: "32.3x", peer: "18.8x（貴 72%）", grade: "C", badgeCls: "b-amber",
+      vBadge: "b-red", vShort: "🔴 不買（溫度計）", buyZone: "170 元以下", buyCond: "營益≥8%＋融資≤15%",
+      oneLiner: "天量翻黑外資反手 -240（合僅 +319）對倒明顯。",
+      z: "2.36（灰色區）", cash: "淨現金 -3.6 億／利息保障 1.7x", opm: "5.8% (前三季4.9%)", chip: "12/21 外-240/投+628/自-70｜近5日+9,348・融資22.2%",
+      role: "六檔唯一確定直接供貨關鍵零件！子公司盟英諧波減速機通過北美客戶驗證、每週出貨；2026 接單 5 萬顆（占營收 1.7%），30 萬顆才損平。",
+      action: "不買（量產溫度計）｜170 元以下且 Q4 本業營益率 ≥8%、利息保障 ≥3x、融資 ≤15%（加分：盟英年化 >30 萬顆）才評估。",
+      risk: "業外 4.49 億占稅前 57%；9 月發 10 億 CB（轉換價 202.8）；12/21 衝 210 爆 75,598 張翻黑。",
+      tags: ["direct", "watch"], verdict: "不買（溫度計）"
+    },
+    {
+      rank: 5, code: "1597", name: "直得", close: "125", chg: "-1.96%｜9,665張", iCls: "text-red",
+      ohlc: "開 122／高 131／低 120.5",
+      ref: "98 (-21.6%)", cons: "90 (-28.0%)",
+      eps: "2.48 / 3.00 / 3.53", pe: "41.7x", peer: "15.2x（貴 174%）", grade: "B", badgeCls: "b-amber",
+      vBadge: "b-red", vShort: "🔴 不買", buyZone: "90 元以下", buyCond: "或 EPS 上修至 4.25",
+      oneLiner: "外資大倒 -1,191 張翻黑；PE 41.7x 六檔最貴。",
+      z: "4.68（安全）", cash: "淨現金 -3.8 億／FCF +2.1 億", opm: "16.8%", chip: "12/21 外-1,191/投0(連87)/自+97｜近5日-401",
+      role: "無公開 Optimus 訂單；自有 CPC 品牌微型滑軌與關節模組在客戶端測試，原型小量不等於量產。",
+      action: "不買｜90 元以下或 2027E EPS 上修至 4.25 元（30 倍才撐住現價）或公告取得人形量產訂單再看。",
+      risk: "2027 PE 41.7x 六檔最貴；Q3 EPS 0.57 元季減 34%；存貨周轉 222 天；董監設質高達 26.85%。",
+      tags: ["watch"], verdict: "不買"
+    },
+    {
+      rank: 6, code: "4540", name: "全球傳動", close: "66.7", chg: "+5.71%｜27,378張", iCls: "text-amber",
+      ohlc: "開 65.1／高 68.3／低 63.5",
+      ref: "51 (-23.5%)", cons: "50 (-25.0%)",
+      eps: "1.49 / 1.78 / 1.76", pe: "37.5x", peer: "15.2x（貴 147%）", grade: "D", badgeCls: "b-red",
+      vBadge: "b-red", vShort: "⛔ 不得買進", buyZone: "禁買（D 級）", buyCond: "現金流轉正＋Z≥1.81",
+      oneLiner: "法說前外資買 +749 投信 0；D 級禁買、賣廠不算本業。",
+      z: "1.32（警戒線下）", cash: "淨負債 32 億／營業現金流 -9.1 億", opm: "8.6% (剔除回轉5.4%)", chip: "12/21 外+749/投0/自-33｜近5日+5,628・融資15.6%",
+      role: "無公開 Optimus 訂單；營收新能源占七成，靈巧手微型滾珠螺桿客戶未具名。",
+      action: "D 級不得買進｜解除條件：近四季營業現金流轉正且 Altman Z 回到 1.81 以上。大溪賣廠 1.1 億一次性利益不算本業。",
+      risk: "淨負債占市值 44%、收款 211 天；明日 12/22 14:30 德信法說會重點檢視本業毛利與 3 億元 CB3（12/3 收足）償債進度。",
+      tags: ["ban"], verdict: "不得買進"
+    }
+  ];
+
+  var btnAudio = document.getElementById("btnAudio");
+  var audioDrawer = document.getElementById("audioDrawer");
+  var podcastAudio = document.getElementById("podcastAudio");
+  btnAudio.addEventListener("click", function() {
+    var opening = !audioDrawer.classList.contains("open");
+    audioDrawer.classList.toggle("open", opening);
+    if (opening && podcastAudio.paused) { podcastAudio.play().catch(function() {}); }
+  });
+
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  var tabPanels = [document.getElementById("p1"), document.getElementById("p2"), document.getElementById("p3"), document.getElementById("p4")];
+  function switchTab(id) {
+    tabBtns.forEach(function(b) { b.classList.toggle("active", b.getAttribute("data-tab") === id); });
+    tabPanels.forEach(function(p) { p.classList.toggle("active", p.id === id); });
+  }
+  tabBtns.forEach(function(btn) { btn.addEventListener("click", function() { switchTab(btn.getAttribute("data-tab")); }); });
+
+  var sumBody = document.getElementById("summaryTableBody");
+  stocks.forEach(function(s) {
+    var tr = document.createElement("tr");
+    tr.className = "clickable";
+    tr.innerHTML =
+      '<td><b>' + s.rank + '. ' + s.name + '</b><br><span class="muted" style="font-size:11px;">' + s.code + '</span><div class="row-hint">看詳情 →</div></td>' +
+      '<td><b>' + s.close + '</b><br><span class="' + s.iCls + '" style="font-size:11px;">' + s.chg + '</span></td>' +
+      '<td><span class="badge ' + s.vBadge + '">' + s.vShort + '</span></td>' +
+      '<td><b>' + s.buyZone + '</b><br><span class="muted" style="font-size:11px;">' + s.buyCond + '</span></td>' +
+      '<td><b>' + s.pe + '</b><br><span class="muted" style="font-size:11px;">' + s.peer.split("（")[0] + '｜</span><span class="badge ' + s.badgeCls + '" style="padding:0 5px;font-size:10px;">' + s.grade + '</span></td>' +
+      '<td style="font-size:12px;color:#e2e8f0;">' + s.oneLiner + '</td>';
+    tr.addEventListener("click", function() {
+      renderDetail(s.code); renderTable(); switchTab("p4"); window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    sumBody.appendChild(tr);
+  });
+
+  var optVol = document.getElementById("optVol");
+  var hiwinScrew = document.getElementById("hiwinScrew");
+  function updateOptSim() {
+    var unitsW = Number(optVol.value);
+    var weekly = Math.round((unitsW * 10000) / 52);
+    document.getElementById("optVolLbl").textContent = unitsW + " 萬台／年（約 " + weekly.toLocaleString() + " 台／週）";
+    var rawMlQtyW = unitsW * 14 * 0.25;
+    var mlQtyW = Math.min(50, rawMlQtyW);
+    var mlRev = mlQtyW * 0.35;
+    var mlPct = (mlRev / 102.8) * 100;
+    var beRatio = (mlQtyW / 30) * 100;
+    document.getElementById("mlQty").textContent = mlQtyW.toFixed(1) + " 萬顆" + (rawMlQtyW > 50 ? "（上限）" : "");
+    document.getElementById("mlBE").textContent = "損平 30 萬顆 → " + (mlQtyW >= 30 ? "已過損平 " : "未達損平 ") + beRatio.toFixed(0) + "%";
+    document.getElementById("mlRev").textContent = mlRev.toFixed(1) + " 億元（" + mlPct.toFixed(1) + "%）";
+
+    var hwBaseRev = unitsW * 0.5;
+    var hwScrewRev = hiwinScrew.checked ? (unitsW * 14 * 1.2 * 0.2) : 0;
+    var hwTotalRev = hwBaseRev + hwScrewRev;
+    var hwRevPct = (hwTotalRev / 306.5) * 100;
+    var hwEps = (hwTotalRev * 0.12) / 3.54;
+    var hwEpsPct = (hwEps / 12.75) * 100;
+    document.getElementById("hwRev").textContent = hwTotalRev.toFixed(1) + " 億元（" + hwRevPct.toFixed(1) + "%）";
+    document.getElementById("hwNote").textContent = hiwinScrew.checked ? "含已接小型滑軌＋假設拿下行星滾柱螺桿" : "僅計已接單小型滑軌等（假設情境）";
+    document.getElementById("hwEps").textContent = "+" + hwEps.toFixed(2) + " 元";
+    document.getElementById("hwEpsPct").textContent = "占 2027E 整合 EPS 12.75 元之 " + hwEpsPct.toFixed(1) + "%";
+    var msg = "在 <b>" + unitsW + " 萬台</b> 情境下，盟立" + (mlQtyW >= 30 ? "已跨過" : "未達") + " 30 萬顆損平線（營收 +" + mlRev.toFixed(1) + " 億）；上銀貢獻 EPS <b>+" + hwEps.toFixed(2) + " 元</b>";
+    msg += hiwinScrew.checked ? "（若螺桿報價跌至中國水準，貢獻僅剩約四分之一）。" : "，相較 12/21 漲停價 382.5 元內含之 <b>189 元題材費</b> 更顯單薄。";
+    document.getElementById("simSummary").innerHTML = msg;
+  }
+  optVol.addEventListener("input", updateOptSim);
+  hiwinScrew.addEventListener("change", updateOptSim);
+  updateOptSim();
+
+  var picks = {
+    "7750": { eps: 115.97, minP: 1350, maxP: 1750, stepP: 5, defP: 1563, defPe: 18.3, cap: 3.0 },
+    "2049": { eps: 12.75, minP: 260, maxP: 400, stepP: 1, defP: 305, defPe: 29.5, cap: 2.0 }
+  };
+  var activePick = "7750";
+  var entryPrice = document.getElementById("entryPrice");
+  var targetPe = document.getElementById("targetPe");
+  function setPick(code) {
+    activePick = code;
+    var cfg = picks[code];
+    entryPrice.min = cfg.minP; entryPrice.max = cfg.maxP; entryPrice.step = cfg.stepP;
+    entryPrice.value = cfg.defP; targetPe.value = cfg.defPe;
+    document.getElementById("pickEpsLbl").textContent = cfg.eps.toFixed(2);
+    document.querySelectorAll("[data-pick]").forEach(function(b) { b.classList.toggle("active", b.getAttribute("data-pick") === code); });
+    updateRR();
+  }
+  function updateRR() {
+    var cfg = picks[activePick];
+    var ep = Number(entryPrice.value), pe = Number(targetPe.value);
+    var sl = ep * 0.9, tp = cfg.eps * pe, upside = ((tp - ep) / ep) * 100, rr = upside / 10;
+    document.getElementById("entryPriceLbl").textContent = ep.toLocaleString() + " 元";
+    document.getElementById("targetPeLbl").textContent = pe.toFixed(1) + " 倍";
+    document.getElementById("stopLossVal").textContent = Math.round(sl).toLocaleString() + " 元";
+    document.getElementById("riskCapSub").textContent = "單檔最大風險 ~" + (cfg.cap * 0.1).toFixed(2) + "% 總資金";
+    document.getElementById("targetPriceVal").textContent = Math.round(tp).toLocaleString() + " 元";
+    document.getElementById("upsideSub").textContent = (upside >= 0 ? "+" : "") + upside.toFixed(1) + "%";
+    document.getElementById("rrVal").textContent = rr.toFixed(2) + " : 1";
+    var judge = document.getElementById("rrJudge");
+    if (rr >= 2.0) { judge.textContent = "達標（≥2.0 : 1）"; judge.className = "sub text-green"; }
+    else if (rr >= 1.2) { judge.textContent = "偏低（建議再等回檔）"; judge.className = "sub text-amber"; }
+    else { judge.textContent = "不合格（嚴禁追價）"; judge.className = "sub text-red"; }
+  }
+  document.querySelectorAll("[data-pick]").forEach(function(b) { b.addEventListener("click", function() { setPick(b.getAttribute("data-pick")); }); });
+  entryPrice.addEventListener("input", updateRR); targetPe.addEventListener("input", updateRR); setPick("7750");
+
+  var curFilter = "all", selectedCode = "7750";
+  var tbody = document.getElementById("stockTableBody"), searchEl = document.getElementById("stockSearch");
+  function renderDetail(code) {
+    selectedCode = code;
+    var s = stocks.find(function(x) { return x.code === code; }) || stocks[0];
+    document.getElementById("detailTitle").innerHTML = "#" + s.rank + " " + s.name + " " + s.code + ' <span class="badge ' + s.badgeCls + '">財務體質 ' + s.grade + '</span>';
+    document.getElementById("detailKvs").innerHTML =
+      '<div class="kv-item"><div class="k">12/21 官方收盤｜開高低</div><div class="v">' + s.close + ' 元（<span class="' + s.iCls + '">' + s.chg + '</span>）<br><span style="font-weight:400;font-size:11px;color:#94a3b8;">' + s.ohlc + '</span></div></div>' +
+      '<div class="kv-item"><div class="k">一年基準／保守參考</div><div class="v">' + s.ref + '｜' + s.cons + '</div></div>' +
+      '<div class="kv-item"><div class="k">2026 / 27 / 28E EPS</div><div class="v">' + s.eps + '</div></div>' +
+      '<div class="kv-item"><div class="k">新 2027 PE vs 同業</div><div class="v">' + s.pe + ' / ' + s.peer + '</div></div>' +
+      '<div class="kv-item"><div class="k">Altman Z / 現金流</div><div class="v">' + s.z + '<br><span style="font-weight:400;font-size:11px;color:#94a3b8;">' + s.cash + '</span></div></div>' +
+      '<div class="kv-item"><div class="k">Q3 營益率 / 籌碼</div><div class="v">' + s.opm + '<br><span style="font-weight:400;font-size:11px;color:#94a3b8;">' + s.chip + '</span></div></div>';
+    document.getElementById("detailRole").innerHTML = '<div class="lbl text-blue">Optimus 供應鏈角色與實證</div><div style="font-size:12.5px;margin-top:3px;">' + s.role + '</div>';
+    document.getElementById("detailAction").innerHTML = '<div class="lbl text-amber">紅隊操作結論與價位</div><div style="font-size:12.5px;margin-top:3px;">' + s.action + '</div>';
+    document.getElementById("detailRisk").innerHTML = '<div class="lbl text-red">核心風險與證偽紅旗</div><div style="font-size:12.5px;margin-top:3px;">' + s.risk + '</div>';
+  }
+  function renderTable() {
+    var q = (searchEl.value || "").trim().toLowerCase();
+    var filtered = stocks.filter(function(s) {
+      var okTag = (curFilter === "all") || (s.tags.indexOf(curFilter) !== -1);
+      return okTag && (!q || (s.code + " " + s.name + " " + s.role + " " + s.verdict).toLowerCase().indexOf(q) !== -1);
+    });
+    tbody.innerHTML = "";
+    filtered.forEach(function(s) {
+      var tr = document.createElement("tr");
+      tr.className = "clickable" + (s.code === selectedCode ? " selected-row" : "");
+      tr.innerHTML =
+        '<td><b>' + s.rank + '. ' + s.name + '</b><br><span class="muted" style="font-size:11px;">' + s.code + '</span></td>' +
+        '<td><b>' + s.close + '</b><br><span class="' + s.iCls + '" style="font-size:10.5px;">' + s.chg + '</span></td>' +
+        '<td><b>' + s.pe + '</b><br><span class="muted" style="font-size:11px;">' + s.peer.split("（")[0] + '</span></td>' +
+        '<td><span class="badge ' + s.badgeCls + '">' + s.grade + '</span></td>' +
+        '<td style="font-size:11.5px;">' + s.role.slice(0, 34) + (s.role.length > 34 ? "…" : "") + '</td>' +
+        '<td><span class="badge ' + s.vBadge + '">' + s.vShort + '</span></td>';
+      tr.addEventListener("click", function() { renderDetail(s.code); renderTable(); });
+      tbody.appendChild(tr);
+    });
+    if (!filtered.length) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:18px;">查無符合篩選條件的個股</td></tr>';
+  }
+  document.querySelectorAll("#stockFilters .filter-pill").forEach(function(b) {
+    b.addEventListener("click", function() {
+      curFilter = b.getAttribute("data-filter");
+      document.querySelectorAll("#stockFilters .filter-pill").forEach(function(x) { x.classList.remove("active"); });
+      b.classList.add("active"); renderTable();
+    });
+  });
+  searchEl.addEventListener("input", renderTable);
+  renderDetail("7750"); renderTable();
+})();
+</script>
+</body>
+</html>
